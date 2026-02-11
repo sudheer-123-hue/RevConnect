@@ -8,8 +8,8 @@ import com.revconnect.service.NotificationService;
 public class DashboardController {
 
     PostController postController = new PostController();
-    CommentController commentController = new CommentController();
     LikeController likeController = new LikeController();
+    CommentController commentController = new CommentController();
     UserController userController = new UserController();
     ConnectionController connectionController = new ConnectionController();
     NotificationController notificationController = new NotificationController();
@@ -22,7 +22,7 @@ public class DashboardController {
 
     public void showDashboard(User user) {
 
-        // Create / Load profile after login
+        // Load profile after login
         profileController.manageProfile(user);
 
         while (true) {
@@ -41,7 +41,7 @@ public class DashboardController {
             System.out.println("2. View My Posts");
             System.out.println("3. View Feed");
             System.out.println("4. Delete My Post");
-            System.out.println("5. Edit My Post");          // NEW
+            System.out.println("5. Edit My Post");
             System.out.println("6. Like a Post");
             System.out.println("7. Comment on Post");
             System.out.println("8. View Comments");
@@ -64,8 +64,9 @@ public class DashboardController {
             System.out.println("25. Search User");
             System.out.println("26. View Personalized Feed");
             System.out.println("27. Change Privacy Settings");
+            System.out.println("28. Unlike a Post");
+            System.out.println("29. Share / Repost Post");
 
-            	
 
 
             int choice = sc.nextInt();
@@ -85,19 +86,17 @@ public class DashboardController {
                     postController.viewFeed(user);
                     break;
 
-
                 case 4:
                     postController.deletePost(user);
                     break;
 
-                case 5: //  EDIT POST
+                case 5:
                     postController.editPost(user);
                     break;
 
                 case 6:
                     likeController.likePost(user.getUserId());
                     break;
-
 
                 case 7:
                     commentController.addComment(user);
@@ -114,7 +113,6 @@ public class DashboardController {
                 case 10:
                     userController.viewUserProfile(user);
                     break;
-
 
                 case 11:
                     connectionController.sendRequest(user);
@@ -166,20 +164,29 @@ public class DashboardController {
                 case 23:
                     followController.viewFollowing(user);
                     break;
+
                 case 24:
                     profileController.editProfile(user);
                     break;
+
                 case 25:
-                	userController.searchUser();
+                    userController.searchUser();
                     break;
+
                 case 26:
                     postController.viewPersonalizedFeed(user);
                     break;
+
                 case 27:
                     userController.changePrivacy(user);
                     break;
+                case 28:
+                    likeController.unlikePost(user.getUserId());
+                    break;
+                case 29:
+                    postController.repost(user);
+                    break;
 
-                    
 
 
                 default:

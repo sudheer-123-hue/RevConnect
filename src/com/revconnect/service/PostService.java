@@ -2,15 +2,19 @@ package com.revconnect.service;
 
 import java.util.List;
 
+
 import com.revconnect.dao.LikeDAO;
 import com.revconnect.dao.CommentDAO;
 
 
 import com.revconnect.dao.PostDAO;
+import com.revconnect.dao.UserDAO;
 import com.revconnect.model.Post;
 import com.revconnect.model.User;
 
 public class PostService {
+	private PostDAO postDao = new PostDAO();
+	private UserDAO userDao = new UserDAO();
 
     private PostDAO dao = new PostDAO(); //post table
     private LikeDAO likeDao = new LikeDAO();  //like table 
@@ -63,6 +67,8 @@ public class PostService {
 
         return dao.deletePost(postId, userId);
     }
+ 
+// 
 
     public boolean createPost(Post post, User user) {
 
@@ -120,6 +126,38 @@ public class PostService {
     public boolean isPostExists(int postId) {
         return dao.isPostExists(postId);
     }
+
+    public boolean repost(int userId, int postId) {
+
+        // 1. Post must exist
+        Post post = postDao.getPostById(postId);
+        if (post == null) {
+            System.out.println("Post does not exist.");
+            return false;
+        }
+
+        // 2. Owner must exist (same rule as feed)
+        User owner = userDao.getUserById(post.getUserId());
+        if (owner == null) {
+            System.out.println("Cannot repost a deleted user's post.");
+            return false;
+        }
+
+        // 3. Respect privacy
+        if (owner.isPrivate() && owner.getUserId() != userId) {
+            System.out.println("Cannot repost a private post.");
+            return false;
+        }
+
+        // 4. Prevent reposting repost
+        if ("REPOST".equals(post.getPostType())) {
+            System.out.println("You cannot repost a repost.");
+            return false;
+        }
+
+        return postDao.repost(userId, postId);
+    }
+
 
 
 

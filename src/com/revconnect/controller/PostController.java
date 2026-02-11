@@ -1,6 +1,7 @@
 package com.revconnect.controller;
 
 import java.util.List;
+import java.util.ArrayList;
 
 import java.util.Scanner;
 
@@ -13,6 +14,8 @@ import com.revconnect.service.UserService;
 
 
 public class PostController {  //object created 
+	private PostService postService = new PostService();
+
 	UserService userService = new UserService(); //ppst owner info
     PostService service = new PostService(); // to post db
     Scanner sc = new Scanner(System.in); // take input
@@ -77,21 +80,21 @@ public class PostController {  //object created
     public void viewFeed(User user) {
 
         List<Post> posts = service.getFeed(); // all posts
-        LikeService likeService = new LikeService(); //like post
+        LikeService likeService = new LikeService();
         CommentService commentService = new CommentService();
 
         System.out.println("\n--- FEED ---");
 
         for (Post p : posts) {
 
-            User owner = userService.getUser(p.getUserId()); // who posted
+            User owner = userService.getUser(p.getUserId());
 
-            // NULL CHECK (IMPORTANT)
+            // Skip if user deleted
             if (owner == null) {
-                continue; // skip this post
+                continue;
             }
 
-            //  Skip private posts of others
+            // Skip private posts of others
             if (owner.isPrivate() && owner.getUserId() != user.getUserId()) {
                 continue;
             }
@@ -99,12 +102,26 @@ public class PostController {  //object created
             int likeCount = likeService.getLikeCount(p.getPostId());
             int commentCount = commentService.getCommentCount(p.getPostId());
 
+            System.out.println("----------------------------------");
             System.out.println(
                 "Post ID: " + p.getPostId() +
-                " | [" + p.getCreatedAt() + "] " +
-                p.getContent() +
-                " [" + p.getPostType() + "]"
+                " | [" + p.getCreatedAt() + "]"
             );
+
+            // Handle repost display
+            if ("REPOST".equals(p.getPostType())) {
+
+                System.out.println("Reposted: " + p.getContent());
+                System.out.println(
+                    "(Original Post ID: " + p.getOriginalPostId() + ")"
+                );
+
+            } else {
+
+                System.out.println(p.getContent());
+            }
+
+            System.out.println("[" + p.getPostType() + "]");
 
             System.out.println(
                 "Likes: " + likeCount +
@@ -116,6 +133,7 @@ public class PostController {  //object created
 
         System.out.println("Use the SAME Post ID shown above for Like/Comment.");
     }
+
 
 
     public void deletePost(User user) {
@@ -159,7 +177,6 @@ public class PostController {  //object created
         // Only creator/business
         if (!(user.getUserType().equalsIgnoreCase("CREATOR")
             || user.getUserType().equalsIgnoreCase("BUSINESS"))) {
-
             System.out.println("Only Creator/Business users can view analytics.");
             return;
         }
@@ -194,9 +211,7 @@ public class PostController {  //object created
     public void editPost(User user) {
 
         // Step 1: Show only my posts
-        List<Post> posts =
-            service.getMyPosts(user.getUserId());
-
+        List<Post> posts = service.getMyPosts(user.getUserId());
         if (posts.isEmpty()) {
             System.out.println("You have no posts to edit.");
             return;
@@ -255,6 +270,64 @@ public class PostController {  //object created
             System.out.println("----------------------------------");
         }
     }
+    public void repost(User user) {
+
+        // Show feed first
+        List<Post> posts = service.getFeed();
+        UserService userService = new UserService();
+
+        System.out.println("\n--- Select a Post to Repost ---");
+
+        List<Integer> validPostIds = new ArrayList<>();
+
+        for (Post p : posts) {
+
+            User owner = userService.getUser(p.getUserId());
+
+            // Skip deleted users
+            if (owner == null) continue;
+
+            // Skip private posts of others
+            if (owner.isPrivate() && owner.getUserId() != user.getUserId()) {
+                continue;
+            }
+
+            // Skip reposts
+            if ("REPOST".equals(p.getPostType())) continue;
+
+            System.out.println(
+                "Post ID: " + p.getPostId() +
+                " | " + p.getContent()
+            );
+
+            validPostIds.add(p.getPostId());
+        }
+
+        if (validPostIds.isEmpty()) {
+            System.out.println("No posts available to repost.");
+            return;
+        }
+
+        System.out.print("\nEnter Post ID to repost: ");
+        int postId = sc.nextInt();
+        sc.nextLine(); // clear buffer
+
+        if (!validPostIds.contains(postId)) {
+            System.out.println("Invalid Post ID.");
+            return;
+        }
+
+        boolean success =
+            service.repost(user.getUserId(), postId);
+
+        if (success) {
+            System.out.println("Post shared successfully.");
+        } else {
+            System.out.println("Unable to share post.");
+        }
+    }
+
+    
 
 
 }

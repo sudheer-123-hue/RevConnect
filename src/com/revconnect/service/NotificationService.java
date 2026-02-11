@@ -1,7 +1,9 @@
 package com.revconnect.service;
 
 import java.util.List;
+
 import com.revconnect.dao.NotificationDAO;
+import com.revconnect.model.Notification;
 
 public class NotificationService {
 
@@ -13,19 +15,22 @@ public class NotificationService {
     }
 
     // GET ALL NOTIFICATIONS
-    public List<String> getNotifications(int userId) {
+    public List<Notification> getNotifications(int userId) {
         return dao.getNotifications(userId);
     }
 
-    // COUNT UNREAD NOTIFICATIONS
+    //  COUNT UNREAD NOTIFICATIONS (THIS WAS MISSING)
     public int getUnreadCount(int userId) {
         return dao.getUnreadCount(userId);
     }
+
+    // MARK ALL AS READ
     public void markAllAsRead(int userId) {
         dao.markAllAsRead(userId);
     }
+
+    // DELETE CONNECTION REQUEST NOTIFICATIONS
     public void clearConnectionRequestNotifications(int userId) {
         dao.deleteConnectionRequestNotification(userId);
     }
-
 }

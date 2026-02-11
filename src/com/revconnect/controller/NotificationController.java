@@ -1,6 +1,8 @@
 package com.revconnect.controller;
 
 import java.util.List;
+
+import com.revconnect.model.Notification;
 import com.revconnect.model.User;
 import com.revconnect.service.NotificationService;
 
@@ -10,24 +12,27 @@ public class NotificationController {
 
     public void viewNotifications(User user) {
 
-        List<String> list =
+        //  Changed from List<String> to List<Notification>
+        List<Notification> list =
             service.getNotifications(user.getUserId());
 
         if (list.isEmpty()) {
+
             System.out.println("No notifications.");
+
         } else {
 
             System.out.println("\n--- NOTIFICATIONS ---");
 
-            for (String msg : list) {
-                System.out.println(msg);
+            // Print message from object
+            for (Notification n : list) {
+                System.out.println(n.getMessage());
             }
 
-            //  THIS LINE IS CRITICAL
+            //  Mark all as read
             service.markAllAsRead(user.getUserId());
 
             System.out.println("All notifications marked as read.");
         }
     }
-
 }

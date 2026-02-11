@@ -10,10 +10,19 @@ public class Post {
     private Date createdAt;
     private String postType; // NORMAL or PROMOTIONAL
     private String userName;
+    private Integer originalPostId;
 
 
 
     public Post() {}
+    public Integer getOriginalPostId() {
+        return originalPostId;
+    }
+
+    public void setOriginalPostId(Integer originalPostId) {
+        this.originalPostId = originalPostId;
+    }
+
 
     public Post(int userId, String content) {
         this.userId = userId;

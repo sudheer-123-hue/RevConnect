@@ -32,7 +32,7 @@ public class RevConnectApp {
             switch (choice) {
 
                 case 1:		//call register menu 
-                    authController.registerMenu();
+                    userController.register();
                     break;
 
                 case 2:
@@ -41,6 +41,7 @@ public class RevConnectApp {
                         dashboardController.showDashboard(user);
                     }
                     break;
+                    
 
                 case 3:
                     System.exit(0);

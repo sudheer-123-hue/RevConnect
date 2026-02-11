@@ -1,9 +1,11 @@
 package com.revconnect.dao;
 
 import java.sql.Connection;
+
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.revconnect.util.DBConnectionUtil;
 
@@ -111,6 +113,69 @@ public class LikeDAO {
 	    } catch (Exception e) {
 	        e.printStackTrace();
 	    }
+	}
+	// UNLIKE POST
+	public boolean unlikePost(int userId, int postId) {
+
+	    String sql = "DELETE FROM likes WHERE user_id=? AND post_id=?";
+
+	    try (Connection con = DBConnectionUtil.getConnection();
+	         PreparedStatement ps = con.prepareStatement(sql)) {
+
+	        ps.setInt(1, userId);
+	        ps.setInt(2, postId);
+
+	        return ps.executeUpdate() > 0;
+
+	    } catch (Exception e) {
+	        System.out.println("Failed to unlike post: " + e.getMessage());
+	    }
+
+	    return false;
+	}
+	// CHECK IF POST IS ALREADY LIKED
+	public boolean isPostLiked(int userId, int postId) {
+
+	    String sql = "SELECT 1 FROM likes WHERE user_id=? AND post_id=?";
+
+	    try (Connection con = DBConnectionUtil.getConnection();
+	         PreparedStatement ps = con.prepareStatement(sql)) {
+
+	        ps.setInt(1, userId);
+	        ps.setInt(2, postId);
+
+	        ResultSet rs = ps.executeQuery();
+	        return rs.next();
+
+	    } catch (Exception e) {
+	        System.out.println("Failed to check like status: " + e.getMessage());
+	    }
+
+	    return false;
+	}
+	// GET ALL LIKED POSTS BY USER
+	public List<Integer> getLikedPostIds(int userId) {
+
+	    List<Integer> list = new ArrayList<>();
+
+	    String sql = "SELECT post_id FROM likes WHERE user_id=?";
+
+	    try (Connection con = DBConnectionUtil.getConnection();
+	         PreparedStatement ps = con.prepareStatement(sql)) {
+
+	        ps.setInt(1, userId);
+
+	        ResultSet rs = ps.executeQuery();
+
+	        while (rs.next()) {
+	            list.add(rs.getInt("post_id"));
+	        }
+
+	    } catch (Exception e) {
+	        System.out.println("Failed to load liked posts: " + e.getMessage());
+	    }
+
+	    return list;
 	}
 
 

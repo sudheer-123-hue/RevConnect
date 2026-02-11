@@ -81,7 +81,7 @@ public class UserDAO {
     }
 
 
-    // ================= GET USER BY ID =================
+ // ================= GET USER BY ID =================
     public User getUserById(int userId) {
 
         User user = null;
@@ -89,10 +89,13 @@ public class UserDAO {
         String sql = "SELECT * FROM users WHERE user_id=?";
 
         try (Connection con = DBConnectionUtil.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
+            //  SET FIRST
             ps.setInt(1, userId);
+
+            // THEN EXECUTE
+            ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
 
@@ -113,6 +116,7 @@ public class UserDAO {
 
         return user;
     }
+
 
     // ================= GET ALL USERS =================
     public List<User> getAllUsers() {    //10 and 25 usign purpose
@@ -170,19 +174,22 @@ public class UserDAO {
         return false;
     }
 
-    // ================= GET ALL EXCEPT ME =================
-    public List<User> getAllExcept(int userId) {  //we should not se myself
+ // ================= GET ALL EXCEPT ME =================
+    public List<User> getAllExcept(int userId) {
 
-        List<User> list = new ArrayList<>(); //store user except me
+        List<User> list = new ArrayList<>();
 
         String sql =
             "SELECT user_id,name FROM users WHERE user_id!=?";
 
         try (Connection con = DBConnectionUtil.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
+            //  Set parameter
             ps.setInt(1, userId);
+
+            // Execute WITHOUT sql
+            ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
 
@@ -202,6 +209,7 @@ public class UserDAO {
 
         return list;
     }
+
 
     // ================= CHANGE PASSWORD =================
     public boolean changePassword(int userId,
@@ -238,7 +246,7 @@ public class UserDAO {
 
         try (Connection con = DBConnectionUtil.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+             ResultSet rs = ps.executeQuery(sql)) {
 
             ps.setString(1, email.trim().toLowerCase());
 
@@ -284,24 +292,28 @@ public class UserDAO {
     }
 
     // ================= SEARCH =================
+
     public List<User> searchUsersByName(String keyword) {
 
-        List<User> list = new ArrayList<>(); // can return many users not one
+        List<User> list = new ArrayList<>();
 
         String sql =
-            "SELECT user_id,name,email,user_type,is_private " +
+            "SELECT user_id, name, email, user_type, is_private " +
             "FROM users WHERE name LIKE ?";
 
         try (Connection con = DBConnectionUtil.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-           // ps.setString(1, "%" + keyword + "%");
+            //  SET PARAMETER
+            ps.setString(1, "%" + keyword + "%");
+
+            //  EXECUTE (NO sql here)
+            ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
 
-                User u = new User(); //one useer object
-                	//read db colums
+                User u = new User();
+
                 u.setUserId(rs.getInt("user_id"));
                 u.setName(rs.getString("name"));
                 u.setEmail(rs.getString("email"));
@@ -312,13 +324,12 @@ public class UserDAO {
             }
 
         } catch (Exception e) {
-
             System.out.println("Failed to search users: " + e.getMessage());
-
         }
 
         return list;
     }
+
 
     // ================= UPDATE PRIVACY =================
     public boolean updatePrivacy(int userId, boolean isPrivate) {

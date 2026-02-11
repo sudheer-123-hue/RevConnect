@@ -1,12 +1,15 @@
 package com.revconnect.service;
 
+import java.util.List;
+
+
 import com.revconnect.dao.LikeDAO;
 import com.revconnect.dao.NotificationDAO;
 import com.revconnect.dao.PostDAO;
 import com.revconnect.dao.UserDAO;
 
 public class LikeService {
-
+	private LikeDAO likeDao = new LikeDAO();
     private LikeDAO dao = new LikeDAO();
     private PostDAO postDao = new PostDAO();
     private UserDAO userDao = new UserDAO();
@@ -42,5 +45,18 @@ public class LikeService {
     public int getLikeCount(int postId) {
         return dao.getLikeCountByPostId(postId);
     }
+    public boolean unlikePost(int userId, int postId) {
+
+        if (!likeDao.isPostLiked(userId, postId)) {
+            System.out.println("You have not liked this post.");
+            return false;
+        }
+
+        return likeDao.unlikePost(userId, postId);
+    }
+    public List<Integer> getLikedPosts(int userId) {
+        return likeDao.getLikedPostIds(userId);
+    }
+
 }
 
